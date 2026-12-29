@@ -8,10 +8,10 @@ import { TopicDetailView } from "@/components/cobalt/views/topics";
 
 export const revalidate = 2592000; // 30 days
 
-// No paths at build time; each one is rendered on first visit and cached for the revalidate
-// window. Without this export Next.js renders the route on every request (ISR needs it).
+// Every topic is prerendered so it can be served as a static asset, without running the Worker.
 export async function generateStaticParams() {
-  return [];
+  const index = await loadTopicsIndexData();
+  return (index?.topics ?? []).map((topic) => ({ topic: topic.slug }));
 }
 
 export async function generateMetadata({

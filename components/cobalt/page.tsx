@@ -1,7 +1,7 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import { IconArrowRight } from "@tabler/icons-react";
 import { SaveButton } from "./controls";
-import { CURRENT_YEAR, YEARS, type CobaltOrg } from "./data";
+import { CURRENT_YEAR, YEARS, type DirectoryOrg } from "./filters";
 import { techLabel } from "./labels";
 import { Eyebrow, fmt, Logo, Sparkline } from "./ui";
 
@@ -55,7 +55,7 @@ export function SectionHead({ id, eyebrow, title, quiet, action }: { id?: string
   );
 }
 
-function Stack({ org, limit = 2 }: { org: CobaltOrg; limit?: number }) {
+function Stack({ org, limit = 2 }: { org: DirectoryOrg; limit?: number }) {
   const shown = org.technologies.slice(0, limit);
   const more = org.technologies.length - shown.length;
   return (
@@ -67,7 +67,7 @@ function Stack({ org, limit = 2 }: { org: CobaltOrg; limit?: number }) {
 }
 
 /** Organizations as the directory table: logo, stack, current contributors, eleven-cycle trend, cycles, projects, save. */
-export function OrgTable({ orgs, maxCurrent, caption }: { orgs: CobaltOrg[]; maxCurrent?: number; caption?: string }) {
+export function OrgTable({ orgs, maxCurrent, caption }: { orgs: DirectoryOrg[]; maxCurrent?: number; caption?: string }) {
   const max = maxCurrent ?? Math.max(1, ...orgs.map((org) => org.current));
   return (
     <div className="cb-table-card">
@@ -91,7 +91,7 @@ export function OrgTable({ orgs, maxCurrent, caption }: { orgs: CobaltOrg[]; max
                 <div className="cb-org-cell">
                   <Logo org={org} size="md" />
                   <div>
-                    <Link href={`/organizations/${org.slug}`} prefetch={false} className="cb-row-link">{org.name}</Link>
+                    <Link href={`/organizations/${org.slug}`} className="cb-row-link">{org.name}</Link>
                     <span className="cb-org-meta">
                       <span className="cb-truncate">{org.category}</span>
                       {org.isNew ? <span className="cb-badge" data-tone="accent">New</span> : !org.inCurrent ? <span className="cb-badge">Last in {org.lastYear}</span> : null}
@@ -139,7 +139,7 @@ export function AZList({ id, eyebrow, title, items }: { id: string; eyebrow: str
           {[...groups.entries()].map(([letter, list]) => (
             <div key={letter} id={`${id}-${letter}`} className="cb-az-group">
               <p>{letter}</p>
-              <ul>{list.map((item) => <li key={item.href}><Link href={item.href} prefetch={false}>{item.label}</Link></li>)}</ul>
+              <ul>{list.map((item) => <li key={item.href}><Link href={item.href}>{item.label}</Link></li>)}</ul>
             </div>
           ))}
         </div>

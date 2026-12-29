@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import { IconPlugConnectedX } from "@tabler/icons-react";
 import { GoogleSignIn } from "@/components/auth/google-sign-in";
 import { SignOutButton } from "@/components/auth/sign-out-button";

@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -100,7 +100,7 @@ export function PrimaryNav() {
 /** Account link. Signed-out visitors are sent on to /login by the proxy, so pages never load the auth client. */
 export function AuthLink() {
   return (
-    <Link href="/account" prefetch={false} className="cb-button cb-button-ink cb-auth-link">
+    <Link href="/account" className="cb-button cb-button-ink cb-auth-link">
       <IconUserCircle size={16} stroke={1.9} aria-hidden />
       Account
     </Link>
@@ -132,7 +132,7 @@ export function MobileMenu() {
           <p className="cb-mobile-title">Learn</p>
           <MenuLinks items={learn} pathname={pathname} />
           <div className="cb-mobile-foot">
-            <Link href="/account" prefetch={false} className="cb-button cb-button-outline">
+            <Link href="/account" className="cb-button cb-button-outline">
               <IconUserCircle size={16} stroke={1.75} aria-hidden /> Account
             </Link>
             <a href="https://github.com/ketankauntia/gsoc-orgs/" target="_blank" rel="noreferrer noopener" className="cb-button cb-button-outline">

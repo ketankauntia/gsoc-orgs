@@ -1,4 +1,4 @@
-import type { CapBucket, CobaltFilters, CobaltSort, RecordFilter } from "./data";
+import type { CapBucket, CobaltFilters, CobaltSort, RecordFilter } from "./filters";
 
 // Directory URLs from the parsed filter state (q, scope, tech, topic, year, category, new,
 // cap, rec, sort, page, view). Every filter change resets the page; view changes keep it.
@@ -45,8 +45,6 @@ export function cobaltLinks(path: string, filters: CobaltFilters) {
 
   return {
     self: href(filters),
-    /** Current query string without "?", for LiveSearch. */
-    query: href(filters).split("?")[1] ?? "",
     tech: (value: string) => filter({ tech: toggle(filters.tech, value) }),
     topic: (value: string) => filter({ topic: toggle(filters.topic, value) }),
     year: (value: number) => filter({ years: toggle(filters.years, value) }),

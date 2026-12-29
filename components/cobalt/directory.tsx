@@ -1,13 +1,51 @@
-import Link from "next/link";
+"use client";
+
+import { Suspense, useCallback, useEffect, useMemo, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import Link from "@/components/link";
 import { IconArrowLeft, IconArrowRight, IconCheck, IconLayoutGrid, IconSearch, IconTable, IconX } from "@tabler/icons-react";
 import { DirectorySearch, FacetList, FilterButton, FilterRail, SaveButton, SortMenu } from "./controls";
-import { capBuckets, cobaltOrganizations, CURRENT_YEAR, getCobaltDirectory, recordFilters, sortOptions, YEARS, type CobaltOrg, type SearchParams } from "./data";
+import { buildDirectory, capBuckets, CURRENT_YEAR, parseFilters, recordFilters, sortOptions, YEARS, type CobaltDirectory as DirectoryView, type DirectoryOrg, type SearchParams } from "./filters";
 import { techLabel, topicLabel } from "./labels";
 import { cobaltLinks, pageWindow } from "./links";
-import { AZList, OrgTable } from "./page";
+import { OrgTable } from "./page";
 import { Eyebrow, fmt, Logo, plural, Sparkline } from "./ui";
 
-export const DIRECTORY_PAGE_SIZE = 24;
+const PATH = "/organizations";
+const DATA_URL = "/organizations/directory.json";
+
+let request: Promise<DirectoryOrg[]> | null = null;
+/** Kept for the visit, so coming back to a filtered directory shows it at once. Always null while hydrating. */
+let loaded: DirectoryOrg[] | null = null;
+
+/** Every organization, fetched once per visit and only when a filter needs it. */
+function loadOrganizations() {
+  request ??= fetch(DATA_URL)
+    .then((response) => {
+      if (!response.ok) throw new Error(`Directory data returned ${response.status}`);
+      return response.json() as Promise<DirectoryOrg[]>;
+    })
+    .then((list) => (loaded = list))
+    .catch((error) => { request = null; throw error; });
+  return request;
+}
+
+function toParams(search: string): SearchParams {
+  const params: SearchParams = {};
+  const query = new URLSearchParams(search);
+  for (const key of new Set(query.keys())) {
+    const values = query.getAll(key);
+    params[key] = values.length > 1 ? values : values[0];
+  }
+  return params;
+}
+
+/** Reports the query string. Kept apart because useSearchParams leaves its Suspense boundary out of the static HTML. */
+function QueryWatcher({ onChange }: { onChange: (search: string) => void }) {
+  const search = useSearchParams().toString();
+  useEffect(() => onChange(search), [search, onChange]);
+  return null;
+}
 
 function Check({ href, label, count, active, detail }: { href: string; label: string; count: number; active: boolean; detail?: string }) {
   return (
@@ -22,7 +60,7 @@ function Check({ href, label, count, active, detail }: { href: string; label: st
   );
 }
 
-function Stack({ org, limit = 3 }: { org: CobaltOrg; limit?: number }) {
+function Stack({ org, limit = 3 }: { org: DirectoryOrg; limit?: number }) {
   const shown = org.technologies.slice(0, limit);
   const more = org.technologies.length - shown.length;
   return (
@@ -33,10 +71,53 @@ function Stack({ org, limit = 3 }: { org: CobaltOrg; limit?: number }) {
   );
 }
 
-export function CobaltDirectory({ params }: { params: SearchParams }) {
-  const data = getCobaltDirectory(params, DIRECTORY_PAGE_SIZE);
+/**
+ * The directory page is one static file: `initial` is the unfiltered first page, and filters in
+ * the URL are applied in the browser. Filter links keep real hrefs, but a plain click only
+ * updates the URL, so filtering never reaches the server.
+ */
+export function CobaltDirectory({ initial, children }: { initial: DirectoryView; children?: React.ReactNode }) {
+  const [search, setSearch] = useState(() => (loaded && window.location.pathname === PATH ? window.location.search.slice(1) : ""));
+  const [orgs, setOrgs] = useState<DirectoryOrg[] | null>(() => loaded);
+  const [failed, setFailed] = useState(false);
+  const onSearch = useCallback((next: string) => { setSearch(next); setFailed(false); }, []);
+
+  const params = useMemo(() => toParams(search), [search]);
+  const requested = useMemo(() => parseFilters(params), [params]);
+  const filtered = cobaltLinks(PATH, requested).self !== PATH;
+  const waiting = filtered && !orgs;
+  const data = useMemo<DirectoryView>(() => {
+    if (!filtered) return initial;
+    if (orgs) return buildDirectory(orgs, initial.presets, params, initial.pageSize);
+    // Until the data arrives, show the requested filters as selected so further clicks build on them.
+    return { ...initial, filters: { ...requested, page: 1 } };
+  }, [filtered, orgs, initial, params, requested]);
+
+  useEffect(() => {
+    if (!waiting || failed) return;
+    let live = true;
+    loadOrganizations().then((list) => { if (live) setOrgs(list); }, () => { if (live) setFailed(true); });
+    return () => { live = false; };
+  }, [waiting, failed]);
+
+  function onClickCapture(event: React.MouseEvent<HTMLElement>) {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    const link = (event.target as Element).closest("a");
+    if (!link || link.target || link.getAttribute("href")?.startsWith("#")) return;
+    const url = new URL(link.href);
+    if (url.origin !== window.location.origin || url.pathname !== PATH) return;
+    event.preventDefault();
+    if (url.search !== window.location.search) window.history.pushState(null, "", url.pathname + url.search);
+    if (link.closest(".cb-pagination")) window.scrollTo(0, 0);
+  }
+
+  /** Fetch the data as the pointer reaches a filter, so the first click is instant. */
+  function preload(event: React.PointerEvent<HTMLElement>) {
+    if (!orgs && (event.target as Element).closest(".cb-rail, .cb-dir-search, .cb-presets, .cb-segmented, .cb-pagination")) loadOrganizations().catch(() => {});
+  }
+
   const { filters: f, facets } = data;
-  const path = `/organizations`;
+  const path = PATH;
   const links = cobaltLinks(path, f);
   const profile = (slug: string) => `${path}/${slug}`;
   const first = data.total ? (f.page - 1) * data.pageSize + 1 : 0;
@@ -57,11 +138,12 @@ export function CobaltDirectory({ params }: { params: SearchParams }) {
 
   const presets = [
     { label: "All", params: {} },
-    ...data.collections.filter((collection) => collection.id !== "python").map((collection) => ({ label: collection.title, params: collection.params, count: collection.count })),
+    ...data.presets,
   ];
 
   return (
-    <main>
+    <main onClickCapture={onClickCapture} onPointerOver={preload}>
+      <Suspense fallback={null}><QueryWatcher onChange={onSearch} /></Suspense>
       <section className="cb-dir-head">
         <div className="cb-page">
           <nav className="cb-crumbs" aria-label="Breadcrumb">
@@ -80,7 +162,7 @@ export function CobaltDirectory({ params }: { params: SearchParams }) {
               <Link href={links.scope("current")} scroll={false} aria-current={f.scope === "current" || undefined}>GSoC {CURRENT_YEAR} <span>{data.scopeCounts.current}</span></Link>
             </div>
           </div>
-          <DirectorySearch action={path} query={links.query} value={f.q} placeholder="Search by name, technology or topic" />
+          <DirectorySearch action={path} value={f.q} placeholder="Search by name, technology or topic" pending={waiting && !failed} />
           <div className="cb-presets" aria-label="Collections">
             {presets.map((preset) => (
               <Link key={preset.label} href={links.preset(preset.params)} scroll={false} aria-current={links.isPreset(preset.params) || undefined}>
@@ -144,10 +226,10 @@ export function CobaltDirectory({ params }: { params: SearchParams }) {
           </fieldset>
         </FilterRail>
 
-        <div className="cb-results">
+        <div className="cb-results" aria-busy={(waiting && !failed) || undefined}>
           <div className="cb-results-bar">
             <p className="cb-results-count" aria-live="polite">
-              {data.total ? <>Showing <strong>{first}–{lastShown}</strong> of <strong>{plural(data.total, "organization")}</strong></> : "No organizations"}
+              {waiting && failed ? null : data.total ? <>Showing <strong>{first}–{lastShown}</strong> of <strong>{plural(data.total, "organization")}</strong></> : "No organizations"}
             </p>
             <div className="cb-results-tools">
               <FilterButton count={links.facetCount} />
@@ -169,7 +251,12 @@ export function CobaltDirectory({ params }: { params: SearchParams }) {
             </div>
           ) : null}
 
-          {!data.items.length ? (
+          {waiting && failed ? (
+            <div className="cb-empty" role="alert">
+              <h2>Filters could not load</h2>
+              <div><button type="button" className="cb-button cb-button-ink cb-button-sm" onClick={() => setFailed(false)}>Try again</button></div>
+            </div>
+          ) : !data.items.length ? (
             <div className="cb-empty">
               <span className="cb-empty-icon" aria-hidden="true"><IconSearch size={20} stroke={1.75} /></span>
               <h2>No organizations match</h2>
@@ -190,7 +277,7 @@ export function CobaltDirectory({ params }: { params: SearchParams }) {
                       <Logo org={org} size="lg" />
                       <SaveButton slug={org.slug} name={org.name} />
                     </div>
-                    <h2><Link href={profile(org.slug)} prefetch={false} className="cb-row-link">{org.name}</Link></h2>
+                    <h2><Link href={profile(org.slug)} className="cb-row-link">{org.name}</Link></h2>
                     <p className="cb-org-card-meta">{org.category}{org.isNew ? <span className="cb-badge" data-tone="accent">New in {CURRENT_YEAR}</span> : null}</p>
                     <p className="cb-org-card-desc">{org.description.split(/\n\s*\n/)[0]}</p>
                     <dl className="cb-org-card-stats">
@@ -206,7 +293,7 @@ export function CobaltDirectory({ params }: { params: SearchParams }) {
             </ul>
           )}
 
-          {data.pages > 1 ? (
+          {data.pages > 1 && !waiting ? (
             <nav className="cb-pagination" aria-label="Pages">
               {f.page > 1 ? <Link href={links.page(f.page - 1)} className="cb-button cb-button-outline cb-button-sm"><IconArrowLeft size={14} stroke={2} aria-hidden />Previous</Link> : <span className="cb-button cb-button-outline cb-button-sm" aria-disabled="true"><IconArrowLeft size={14} stroke={2} aria-hidden />Previous</span>}
               <ol>
@@ -222,12 +309,7 @@ export function CobaltDirectory({ params }: { params: SearchParams }) {
           <p className="cb-results-note">Contributor counts are accepted projects per cycle.</p>
         </div>
       </div>
-      <AToZ />
+      {children}
     </main>
   );
-}
-
-/** Every organization as a plain server-rendered link, grouped by first letter. */
-function AToZ() {
-  return <AZList id="cb-az" eyebrow="A TO Z" title="Every organization since 2016" items={cobaltOrganizations().map((org) => ({ label: org.name, href: `/organizations/${org.slug}` }))} />;
 }

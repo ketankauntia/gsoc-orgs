@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/link";
 import {
   IconArrowLeft, IconArrowRight, IconArrowUpRight, IconBook, IconBrandGithub, IconCode, IconDownload, IconFileText,
   IconMail, IconPlugConnectedX, IconSearch, IconShieldCheck, IconX,

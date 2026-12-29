@@ -1,6 +1,6 @@
 import "server-only";
 
-import Link from "next/link";
+import Link from "@/components/link";
 import { IconArrowRight } from "@tabler/icons-react";
 import { PostCover } from "@/components/blog/post-cover";
 import { getAllPosts } from "@/lib/blog/content";

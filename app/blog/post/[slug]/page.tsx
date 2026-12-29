@@ -1,6 +1,6 @@
 import { buildDescription, buildTitle, SITE_NAME } from "@/lib/seo";
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/link";
 import { notFound } from "next/navigation";
 import { IconCalendar, IconClock, IconRefresh } from "@tabler/icons-react";
 import { Avatar, AvatarFallback } from "@/components/blog-ui/avatar";

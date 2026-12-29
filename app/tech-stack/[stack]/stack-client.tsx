@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import Link from "next/link";
+import Link from "@/components/link";
 import Image from "next/image";
 import { Search, TrendingUp, Users, Code, Calendar, ArrowRight, Tag } from "lucide-react";
 import {
@@ -412,7 +412,7 @@ export function TechStackPageClient({ stack, organizations }: TechStackPageClien
                 <div className="flex items-center justify-between pt-4 border-t">
                   <Badge variant="outline">{org.difficulty}</Badge>
                   <Button variant="ghost" size="sm" asChild>
-                    <Link href={`/organizations/${org.slug}`} prefetch={true}>
+                    <Link href={`/organizations/${org.slug}`}>
                       View Details <ArrowRight className="w-4 h-4 ml-1" />
                     </Link>
                   </Button>
@@ -433,10 +433,10 @@ export function TechStackPageClient({ stack, organizations }: TechStackPageClien
         </Text>
         <div className="flex flex-wrap gap-3 justify-center">
           <Button size="lg" asChild>
-            <Link href="/tech-stack" prefetch={true}>View All Technologies</Link>
+            <Link href="/tech-stack">View All Technologies</Link>
           </Button>
           <Button size="lg" variant="outline" asChild>
-            <Link href="/organizations" prefetch={true}>Browse All Organizations</Link>
+            <Link href="/organizations">Browse All Organizations</Link>
           </Button>
         </div>
       </section>

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import { IconClock } from "@tabler/icons-react";
 import { Badge } from "@/components/blog-ui/badge";
 import { PostCard } from "@/components/blog/post-card";

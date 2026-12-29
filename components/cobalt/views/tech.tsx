@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import { IconArrowRight, IconArrowUpRight } from "@tabler/icons-react";
 import type { TechStackIndexData, TechStackPageData } from "@/lib/tech-stack-page-types";
 import { isTaxonomyIndexEligible } from "@/lib/search-index-policy";
@@ -173,7 +173,7 @@ function MoreOrgs({ orgs }: { orgs: CobaltOrg[] }) {
   return (
     <div className="cb-more-orgs">
       <p>{plural(orgs.length, "more organization")}</p>
-      <ul>{orgs.map((org) => <li key={org.slug}><Link href={`/organizations/${org.slug}`} prefetch={false}>{org.name}</Link></li>)}</ul>
+      <ul>{orgs.map((org) => <li key={org.slug}><Link href={`/organizations/${org.slug}`}>{org.name}</Link></li>)}</ul>
     </div>
   );
 }

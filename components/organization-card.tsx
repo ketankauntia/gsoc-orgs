@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import Image from "next/image";
 import { Organization } from "@/lib/api";
 import { Badge } from "@/components/ui";
@@ -41,7 +41,6 @@ export function OrganizationCard({
   return (
     <Link 
       href={`/organizations/${org.slug}`}
-      prefetch={true}
       className={cn(
         "block bg-white border border-gray-200 rounded-xl p-5 hover:shadow-md hover:border-gray-300 transition-all w-full",
         "dark:bg-card dark:border-border dark:hover:border-gray-600",

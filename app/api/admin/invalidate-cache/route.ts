@@ -3,6 +3,7 @@ import { revalidateTag, revalidatePath } from "next/cache";
 import { CacheTags } from "@/lib/cache";
 import { isAdminKeyAuthorized } from "@/lib/admin-key";
 import { readJsonBody } from "@/lib/security";
+import { isStaticPage } from "@/lib/static-pages";
 
 /**
  * Admin endpoint for cache invalidation.
@@ -21,7 +22,9 @@ import { readJsonBody } from "@/lib/security";
  * - { "type": "year", "year": 2025 } - Invalidate specific year
  * - { "type": "organization", "slug": "apache" } - Invalidate specific org
  * - { "type": "tags", "tags": ["stats", "organizations"] } - Invalidate specific tags
- * - { "type": "path", "path": "/organizations" } - Invalidate specific path
+ * - { "type": "path", "path": "/organizations/apache" } - Invalidate specific path
+ *
+ * Pages in lib/static-pages.json change only with a deploy, so they cannot be invalidated here.
  */
 
 /**
@@ -91,18 +94,6 @@ export async function POST(request: NextRequest) {
         // Invalidate the global "all" tag - this will bust the entire cache
         revalidateTag(CacheTags.ALL, CACHE_PROFILE);
         invalidatedTags.push(CacheTags.ALL);
-
-        // Also invalidate key paths
-        const keyPaths = [
-          "/",
-          "/organizations",
-          "/tech-stack",
-          "/topics",
-        ];
-        keyPaths.forEach((p) => {
-          revalidatePath(p, "page");
-          invalidatedPaths.push(p);
-        });
 
         console.log("[Cache] Invalidated entire cache");
         break;
@@ -207,6 +198,19 @@ export async function POST(request: NextRequest) {
               error: {
                 message: "Path must be a string starting with /",
                 code: "INVALID_PATH",
+              },
+            },
+            { status: 400 }
+          );
+        }
+
+        if (isStaticPage(path)) {
+          return NextResponse.json(
+            {
+              success: false,
+              error: {
+                message: "This page is a static asset. Deploy the site to update it.",
+                code: "STATIC_PAGE",
               },
             },
             { status: 400 }

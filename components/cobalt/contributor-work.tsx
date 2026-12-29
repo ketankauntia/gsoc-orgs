@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import { IconArrowUpRight, IconFileText, IconNotes, IconUserCheck } from "@tabler/icons-react";
 import { USER_LINK_REL } from "@/lib/hub/client";
 import type { ContributorWork, HubPost, HubProposal } from "@/lib/hub/public";

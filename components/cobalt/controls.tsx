@@ -1,9 +1,9 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useId, useRef, useState, useTransition } from "react";
+import Link from "@/components/link";
+import { usePathname } from "next/navigation";
+import { useEffect, useId, useRef, useState } from "react";
 import { IconAdjustmentsHorizontal, IconCheck, IconChevronDown, IconLink, IconSearch, IconStar, IconStarFilled, IconX } from "@tabler/icons-react";
 import { initials } from "./labels";
 import { useShortlist } from "./shortlist";
@@ -251,14 +251,12 @@ export function FacetList({ name, options, initial = 8 }: { name: string; option
 
 /**
  * Directory search: updates ?q= as you type (debounced) and follows the URL when a chip or
- * "Clear all" changes it from outside. "/" focuses it. Plain GET form without JavaScript.
+ * "Clear all" changes it from outside. "/" focuses it. The directory filters in the browser.
  */
-export function DirectorySearch({ action, query, value: urlValue, placeholder }: { action: string; query: string; value: string; placeholder: string }) {
-  const router = useRouter();
+export function DirectorySearch({ action, value: urlValue, placeholder, pending }: { action: string; value: string; placeholder: string; pending: boolean }) {
   const [value, setValue] = useState(urlValue);
   const [sent, setSent] = useState(urlValue);
   const [seen, setSeen] = useState(urlValue);
-  const [pending, startTransition] = useTransition();
   const inputRef = useRef<HTMLInputElement>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   if (urlValue !== seen) {
@@ -274,19 +272,27 @@ export function DirectorySearch({ action, query, value: urlValue, placeholder }:
       event.preventDefault();
       inputRef.current?.focus();
     }
+    // A late URL update would cancel a navigation that is already under way.
+    function onClick(event: MouseEvent) {
+      const link = (event.target as Element | null)?.closest("a");
+      if (link && link.pathname !== action && timer.current) clearTimeout(timer.current);
+    }
     window.addEventListener("keydown", onKey);
-    return () => { window.removeEventListener("keydown", onKey); if (timer.current) clearTimeout(timer.current); };
-  }, []);
+    window.addEventListener("click", onClick, true);
+    return () => { window.removeEventListener("keydown", onKey); window.removeEventListener("click", onClick, true); if (timer.current) clearTimeout(timer.current); };
+  }, [action]);
 
   function go(next: string) {
-    const params = new URLSearchParams(query);
+    if (window.location.pathname !== action) return;
+    // The URL as it is now: a filter may have been clicked since the key was typed.
+    const params = new URLSearchParams(window.location.search);
     params.delete("page");
     const q = next.trim();
     if (q) params.set("q", q);
     else params.delete("q");
     setSent(q);
     const qs = params.toString();
-    startTransition(() => router.replace(qs ? `${action}?${qs}` : action, { scroll: false }));
+    window.history.replaceState(null, "", qs ? `${action}?${qs}` : action);
   }
 
   return (

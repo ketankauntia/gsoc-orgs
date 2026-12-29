@@ -4,7 +4,8 @@
   "main": "cloudflare/site-worker.mjs",
   "compatibility_date": "2026-11-03",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
-  "workers_dev": true,
+  // The public domain only: workers.dev skips the zone's firewall rules but spends the same daily requests.
+  "workers_dev": false,
   "preview_urls": false,
   "keep_vars": true,
   "assets": {

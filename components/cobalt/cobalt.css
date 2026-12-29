@@ -709,6 +709,7 @@ a.cb-tag:hover { border-color: var(--cb-border-strong); color: var(--cb-fg); }
 .cb .cb-pagination ol a, .cb .cb-page-gap { display: grid; place-items: center; min-width: 34px; height: 34px; padding: 0 6px; border-radius: 8px; color: var(--cb-muted-fg); font-size: 14px; font-variant-numeric: tabular-nums; }
 .cb .cb-pagination ol a:hover { background: var(--cb-muted); color: var(--cb-fg); }
 .cb .cb-pagination ol a[aria-current] { background: var(--cb-ink); color: var(--cb-ink-fg); }
+.cb .cb-results[aria-busy="true"] { opacity: 0.5; transition: opacity 0.2s; }
 .cb .cb-empty { display: flex; flex-direction: column; align-items: center; padding: 64px 24px; border: 1px dashed var(--cb-border-strong); border-radius: 14px; text-align: center; }
 .cb .cb-empty-icon { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: var(--cb-muted); color: var(--cb-muted-fg); }
 .cb .cb-empty h2 { margin-top: 16px; font-size: 19px; }

@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/link";
 import { IconArrowUpRight, IconBrandFacebook, IconBrandGithub, IconBrandLinkedin, IconBrandPinterest, IconBrandX } from "@tabler/icons-react";
 import { FOOTER_NAVIGATION_ITEMS, SOCIAL_LINKS } from "@/components/footer-common";
 import { ShortlistMenu } from "./controls";
@@ -8,7 +8,7 @@ import { CobaltShell, SearchButton, ThemeToggle } from "./shell";
 
 function Brand() {
   return (
-    <Link href="/" prefetch={false} className="cb-brand" aria-label="GSoC Organizations Guide home">
+    <Link href="/" className="cb-brand" aria-label="GSoC Organizations Guide home">
       <Image className="cb-brand-mark" src="/gsoc-org-logo-mark.webp" alt="" width={30} height={30} priority />
       <span className="cb-brand-name">GSoC Organizations <small>/ Guide</small></span>
     </Link>

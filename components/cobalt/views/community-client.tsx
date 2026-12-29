@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState } from "react";
 import { IconAlertTriangle, IconCheck, IconChevronDown, IconCircleCheck, IconRefresh, IconSearch, IconSend } from "@tabler/icons-react";

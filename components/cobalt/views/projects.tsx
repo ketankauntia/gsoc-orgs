@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import { IconArrowLeft, IconArrowRight, IconArrowUpRight, IconCode } from "@tabler/icons-react";
 import type { ContributorWork } from "@/lib/hub/public";
 import type { ProjectEntryWithYear, ProjectYearPageData } from "@/lib/projects-page-types";
@@ -100,7 +100,7 @@ function TechChip({ value, pages }: { value: string; pages: Set<string> }) {
 function ProjectLinks({ href, code }: { href: string; code: string | null }) {
   return (
     <div className="cb-project-links">
-      <Link href={href} prefetch={false} className="cb-arrow">Project</Link>
+      <Link href={href} className="cb-arrow">Project</Link>
       {code ? <a href={code} target="_blank" rel="noreferrer noopener" className="cb-arrow-out">{workProductShortLabel(code)}</a> : null}
     </div>
   );
@@ -112,7 +112,7 @@ function ProjectRow({ project, archive, withSummary = true }: { project: Project
   return (
     <li className="cb-project">
       <div className="cb-project-main">
-        <h3><Link href={href} prefetch={false} className="cb-project-title">{clean(project.project_title)}</Link></h3>
+        <h3><Link href={href} className="cb-project-title">{clean(project.project_title)}</Link></h3>
         <p className="cb-project-people">
           <span>{clean(project.contributor) || "Contributor not listed"}</span>
           {project.mentors?.length ? <span>Mentored by {project.mentors.slice(0, 3).join(", ")}{project.mentors.length > 3 ? ` +${project.mentors.length - 3}` : ""}</span> : null}

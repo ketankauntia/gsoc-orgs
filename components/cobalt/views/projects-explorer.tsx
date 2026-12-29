@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { IconBuilding, IconCheck, IconChevronDown, IconSearch, IconX } from "@tabler/icons-react";
 import { initials } from "../labels";

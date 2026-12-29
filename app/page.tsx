@@ -7,9 +7,8 @@ import { SITE_URL, getFullUrl } from "@/lib/constants";
  * ISR Configuration for Homepage
  *
  * The homepage shows trending data and statistics.
- * Cache for 1 day - balances freshness with performance.
- *
- * For immediate updates: POST /api/admin/invalidate-cache { "type": "path", "path": "/" }
+ * On Cloudflare this page is a static asset (lib/static-pages.json), so it changes only with a
+ * deploy. The value below applies to other hosts.
  */
 export const revalidate = 86400; // 1 day
 

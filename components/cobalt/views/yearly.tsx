@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/link";
 import { IconArrowLeft, IconArrowRight, IconArrowUpRight } from "@tabler/icons-react";
 import type { ContributorWork } from "@/lib/hub/public";
 import type { YearlyPageData } from "@/lib/yearly-page-types";
@@ -349,7 +349,7 @@ export function YearDetailView({ data, work }: { data: YearlyPageData; work: Con
                 <li key={entry.slug} className="cb-yr-org">
                   <Logo org={org ?? { name: entry.name, logo: null }} size="sm" />
                   <div>
-                    <Link href={`/organizations/${entry.slug}`} prefetch={false} className="cb-row-link">{entry.name}</Link>
+                    <Link href={`/organizations/${entry.slug}`} className="cb-row-link">{entry.name}</Link>
                     <small>{org ? firstTimerNote(org, year) : "New this year"}</small>
                   </div>
                   <span className="cb-yr-org-n" title={`Contributors in ${year}`}>{org ? fmt(org.slots[index]) : "–"}</span>
@@ -369,7 +369,7 @@ export function YearDetailView({ data, work }: { data: YearlyPageData; work: Con
                 <li key={entry.slug} className="cb-yr-org" data-withdrawn={withdrawn || undefined}>
                   <Logo org={org ?? { name: entry.name, logo: null }} size="xs" />
                   <div>
-                    <Link href={`/organizations/${entry.slug}`} prefetch={false} className="cb-row-link">{entry.name}</Link>
+                    <Link href={`/organizations/${entry.slug}`} className="cb-row-link">{entry.name}</Link>
                   </div>
                   {withdrawn ? <span className="cb-badge">Withdrawn</span> : <span className="cb-yr-org-n" title={`Projects in ${year}`}>{fmt(entry.project_count)}</span>}
                 </li>
@@ -393,7 +393,7 @@ export function YearDetailView({ data, work }: { data: YearlyPageData; work: Con
                     </p>
                   </div>
                   <div className="cb-project-links">
-                    <Link href={`/organizations/${project.s}/projects/${project.id}`} prefetch={false} className="cb-arrow">Project</Link>
+                    <Link href={`/organizations/${project.s}/projects/${project.id}`} className="cb-arrow">Project</Link>
                   </div>
                 </li>
               ))}

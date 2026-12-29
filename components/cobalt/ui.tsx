@@ -1,5 +1,5 @@
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/link";
 import { initials } from "./labels";
 import type { TreemapGroup } from "./data";
 import type { Rect as TreemapRect } from "./treemap";
@@ -263,7 +263,6 @@ export function Treemap({ desktop, mobile, hrefFor, caption }: { desktop: Treema
           <Link
             key={tile.slug}
             href={hrefFor(tile.slug)}
-            prefetch={false}
             className="cb-tm-tile"
             data-new={tile.isNew || undefined}
             style={boxes(tile, tallTiles.get(tile.slug))}

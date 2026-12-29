@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useRouter } from "next/navigation";
+import { isStaticPage } from "@/lib/static-pages";
 import { createContext, useCallback, useContext, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { IconArrowRight, IconCornerDownLeft, IconFileText, IconMoon, IconSearch, IconSun } from "@tabler/icons-react";
 import type { SearchIndex } from "./data";
@@ -68,6 +69,16 @@ export function CobaltShell({ children }: { children: React.ReactNode }) {
   const openSearch = useCallback(() => {
     dialogRef.current?.showModal();
     setDialogOpen(true);
+  }, []);
+
+  // A #letter link adds a history entry without the router's state, and the router ignores Back
+  // to such an entry. Replacing the entry makes the router write its state onto it.
+  useEffect(() => {
+    function onHashChange() {
+      if (!window.history.state?.__NA) window.history.replaceState(null, "", window.location.href);
+    }
+    window.addEventListener("hashchange", onHashChange);
+    return () => window.removeEventListener("hashchange", onHashChange);
   }, []);
 
   useEffect(() => {
@@ -291,7 +302,10 @@ export function SearchPanel({ variant, onDone, placeholder }: { variant: "hero" 
     const target = option?.href ?? `/organizations${query.trim() ? `?q=${encodeURIComponent(query.trim())}` : ""}`;
     setOpen(false);
     onDone?.();
-    router.push(target);
+    // The directory reads its filters from the URL, so a search from there needs no page load.
+    if (target.startsWith("/organizations?") && window.location.pathname === "/organizations") window.history.pushState(null, "", target);
+    else if (isStaticPage(target)) window.location.assign(target);
+    else router.push(target);
   }
 
   function onKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
